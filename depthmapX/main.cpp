@@ -18,7 +18,7 @@
 #include <QDir>
 #include <QDateTime>
 #include <QTranslator>
-#include <QDir>
+#include <QCoreApplication>
 
 #include "coreapplication.h"
 
@@ -26,13 +26,18 @@
 #include <windows.h>
 #endif
 
-
 int main(int argc, char *argv[])
 {
     Q_INIT_RESOURCE(resource);
     Q_INIT_RESOURCE(settingsdialog);
 
     CoreApplication app(argc, argv);
+
+    QTranslator translator;
+    QString qmPath = QCoreApplication::applicationDirPath() + "/depthmapX_zh_CN.qm";
+    if (translator.load(qmPath)) {
+        app.installTranslator(&translator);
+    }
 
     return app.exec();
 }
