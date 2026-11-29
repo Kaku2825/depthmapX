@@ -1,0 +1,48 @@
+name: Build depthmapX Chinese Portable
+
+on:
+  push:
+    branches: [master, main]
+  workflow_dispatch:
+
+jobs:
+  build-win64:
+    name: package win64 zh-CN
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Qt5 (windows)
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '5.15.2'
+          arch: win64_msvc2019_64
+          modules: 'qttools'
+
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --config Release --parallel 4
+
+      - name: Package (windows)
+        shell: bash
+        run: |
+          set -eu
+          mkdir -p release-assets staging
+          gui=$(find build/depthmapX -maxdepth 2 -name depthmapX.exe | head -1)
+          cli=$(find build/depthmapXcli -maxdepth 2 -name depthmapXcli.exe | head -1)
+          cp "$gui" staging/
+          cp "$cli" staging/
+          windeployqt --release staging/depthmapX.exe
+          if [ -f depthmapX/translations/depthmapX_zh_CN.ts ]; then
+            lrelease depthmapX/translations/depthmapX_zh_CN.ts -qm staging/depthmapX_zh_CN.qm
+          fi
+          powershell -Command "Compress-Archive -Path staging\\* -DestinationPath release-assets\\depthmapX-zh-CN-win64.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: depthmapX-zh-CN-win64
+          path: release-assets/depthmapX-zh-CN-win64.zip
+          if-no-files-found: error
