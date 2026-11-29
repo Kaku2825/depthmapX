@@ -17,6 +17,8 @@
 #include <QPixmap>
 #include <QDir>
 #include <QDateTime>
+#include <QTranslator>
+#include <QDir>
 
 #include "coreapplication.h"
 
