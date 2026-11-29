@@ -11,14 +11,13 @@ jobs:
     runs-on: windows-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Install Qt5 (windows)
         uses: jurplel/install-qt-action@v4
         with:
           version: '5.15.2'
           arch: win64_msvc2019_64
-          modules: 'qttools'
 
       - name: Configure
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
@@ -41,7 +40,7 @@ jobs:
           fi
           powershell -Command "Compress-Archive -Path staging\\* -DestinationPath release-assets\\depthmapX-zh-CN-win64.zip"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: depthmapX-zh-CN-win64
           path: release-assets/depthmapX-zh-CN-win64.zip
